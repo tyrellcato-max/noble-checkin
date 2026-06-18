@@ -1,0 +1,25 @@
+{
+  "name": "Noble Shields Employee Portal",
+  "short_name": "Noble Shields",
+  "description": "Employee operations app for property checks, incident reports, scheduling, and time clock.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eef2f6",
+  "theme_color": "#10263f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "assets/noble-shields-logo.png",
+      "sizes": "1200x1200",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

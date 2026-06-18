@@ -1,0 +1,27 @@
+{
+  "name": "noble-shields-employee-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Noble Shields LLC employee operations portal for web, iPhone, and Android.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "serve": "node server.js",
+    "web:copy": "node scripts/copy-web.js",
+    "cap:init": "npx cap init \"Noble Shields\" com.nobleshields.portal --web-dir www",
+    "cap:add:ios": "npx cap add ios",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npm run web:copy && npx cap sync",
+    "cap:open:ios": "npx cap open ios",
+    "cap:open:android": "npx cap open android",
+    "mobile:setup": "npm run cap:init && npm run cap:add:ios && npm run cap:add:android && npm run cap:sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "latest",
+    "@capacitor/core": "latest",
+    "@capacitor/ios": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}

@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10263f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Noble Shields" />
+    <title>Noble Shields Employee Portal</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="assets/noble-shields-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css?v=6" />
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="config.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main id="loginScreen" class="login-shell">
+      <section class="login-panel" aria-labelledby="loginTitle">
+        <div class="brand-mark logo-mark">
+          <img src="assets/noble-shields-logo.png" alt="Noble Shields LLC logo" />
+        </div>
+        <div>
+          <p class="eyebrow">Noble Shields LLC</p>
+          <h1 id="loginTitle">Employee Portal</h1>
+          <p class="muted">Sign in to review assigned properties, complete checks, and submit incident reports.</p>
+        </div>
+
+        <form id="loginForm" class="login-form">
+          <label>
+            Employee ID
+            <input id="employeeId" name="employeeId" autocomplete="username" placeholder="NS-1042" required />
+          </label>
+          <label>
+            Password
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="demo" required />
+          </label>
+          <button type="submit" class="primary-btn">
+            <i data-lucide="log-in" aria-hidden="true"></i>
+            Sign in
+          </button>
+          <p class="helper">Demo password: <strong>demo</strong></p>
+          <p id="loginError" class="form-error" role="alert"></p>
+        </form>
+      </section>
+    </main>
+
+    <main id="appScreen" class="app-shell" hidden>
+      <aside class="sidebar" aria-label="Primary">
+        <div class="sidebar-brand">
+          <div class="brand-mark small logo-mark">
+            <img src="assets/noble-shields-logo.png" alt="Noble Shields LLC logo" />
+          </div>
+          <div>
+            <strong>Noble Shields</strong>
+            <span>Operations</span>
+          </div>
+        </div>
+        <nav class="nav-tabs" aria-label="Portal sections">
+          <button class="nav-tab active" data-tab="dashboard">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            Dashboard
+          </button>
+          <button class="nav-tab" data-tab="properties">
+            <i data-lucide="building-2" aria-hidden="true"></i>
+            Properties
+          </button>
+          <button class="nav-tab" data-tab="schedules">
+            <i data-lucide="calendar-clock" aria-hidden="true"></i>
+            Schedules
+          </button>
+          <button class="nav-tab" data-tab="employees">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span id="employeeTabLabel">Employees</span>
+          </button>
+          <button class="nav-tab" data-tab="visitors">
+            <i data-lucide="contact" aria-hidden="true"></i>
+            Visitors
+          </button>
+          <button class="nav-tab" data-tab="mail">
+            <i data-lucide="mail" aria-hidden="true"></i>
+            Mail
+          </button>
+          <button class="nav-tab" data-tab="policies">
+            <i data-lucide="book-open-check" aria-hidden="true"></i>
+            Policies
+          </button>
+          <button class="nav-tab" data-tab="reports">
+            <i data-lucide="clipboard-pen-line" aria-hidden="true"></i>
+            Reports
+          </button>
+        </nav>
+        <button id="logoutBtn" class="ghost-btn">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          Sign out
+        </button>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Shift command</p>
+            <h2 id="pageTitle">Dashboard</h2>
+          </div>
+          <div class="user-pill">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span id="employeeName">Officer</span>
+          </div>
+        </header>
+
+        <section id="dashboard" class="tab-view active">
+          <div class="metric-grid" aria-label="Shift metrics">
+            <article class="metric">
+              <span>Assigned properties</span>
+              <strong id="assignedCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Checks completed</span>
+              <strong id="checksCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Scheduled today</span>
+              <strong id="scheduledCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Active employees</span>
+              <strong id="activeEmployeeCount">0</strong>
+            </article>
+            <article class="metric">
+              <span>Open incidents</span>
+              <strong id="openIncidents">0</strong>
+            </article>
+            <article class="metric">
+              <span>Last activity</span>
+              <strong id="lastActivity">None</strong>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Property Watch</h3>
+                <button class="icon-btn" id="refreshBtn" aria-label="Refresh dashboard">
+                  <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div id="dashboardProperties" class="property-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Recent Incidents</h3>
+                <button class="secondary-btn" data-open-tab="reports">
+                  <i data-lucide="plus" aria-hidden="true"></i>
+                  New report
+                </button>
+              </div>
+              <div id="recentIncidents" class="incident-list empty-state"></div>
+            </section>
+
+            <section class="panel wide-panel">
+              <div class="panel-header">
+                <h3>Upcoming Hourly Checks</h3>
+                <button class="secondary-btn" data-open-tab="schedules">
+                  <i data-lucide="calendar-plus" aria-hidden="true"></i>
+                  Schedule checks
+                </button>
+              </div>
+              <div id="upcomingChecks" class="schedule-list empty-state"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="properties" class="tab-view">
+          <div id="propertyAdminPanel" class="property-admin-layout">
+            <form id="propertyForm" class="panel form-panel">
+              <div class="panel-header">
+                <h3>Add Property</h3>
+                <span id="propertyFormMode">New site</span>
+              </div>
+              <input id="propertyId" type="hidden" />
+              <div class="form-grid">
+                <label>
+                  Property name
+                  <input id="propertyName" placeholder="Harbor Point Apartments" required />
+                </label>
+                <label>
+                  Address
+                  <input id="propertyAddress" placeholder="410 Lakeview Drive" required />
+                </label>
+                <label>
+                  Zone
+                  <input id="propertyZone" placeholder="North Patrol" required />
+                </label>
+                <label>
+                  Contact
+                  <input id="propertyContact" placeholder="Property manager" required />
+                </label>
+                <label>
+                  Latitude
+                  <input id="propertyLatitude" type="number" step="0.000001" placeholder="35.227100" required />
+                </label>
+                <label>
+                  Longitude
+                  <input id="propertyLongitude" type="number" step="0.000001" placeholder="-80.843100" required />
+                </label>
+                <label>
+                  Geofence radius, meters
+                  <input id="propertyRadius" type="number" min="50" step="25" value="300" required />
+                </label>
+                <label>
+                  Status
+                  <select id="propertyStatus" required>
+                    <option>Due</option>
+                    <option>Checked</option>
+                    <option>Attention</option>
+                  </select>
+                </label>
+              </div>
+              <button id="useCurrentLocationBtn" class="secondary-btn" type="button">
+                <i data-lucide="map-pin" aria-hidden="true"></i>
+                Use this device location
+              </button>
+              <label>
+                Site notes
+                <textarea id="propertyNotes" rows="4" placeholder="Access instructions, patrol route, known issues, or manager notes."></textarea>
+              </label>
+              <div class="form-actions">
+                <button class="primary-btn" type="submit">
+                  <i data-lucide="building-2" aria-hidden="true"></i>
+                  Save property
+                </button>
+                <button id="cancelPropertyEditBtn" class="ghost-btn" type="button">
+                  <i data-lucide="x" aria-hidden="true"></i>
+                  Cancel
+                </button>
+              </div>
+              <p id="propertyError" class="form-error" role="alert"></p>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Managed Properties</h3>
+              </div>
+              <div id="managedPropertyList" class="property-list empty-state"></div>
+            </section>
+          </div>
+
+          <div class="toolbar">
+            <label class="search-box">
+              <i data-lucide="search" aria-hidden="true"></i>
+              <input id="propertySearch" placeholder="Search property, zone, or address" />
+            </label>
+            <select id="propertyFilter" aria-label="Filter properties">
+              <option value="all">All statuses</option>
+              <option value="Due">Due</option>
+              <option value="Checked">Checked</option>
+              <option value="Attention">Attention</option>
+            </select>
+          </div>
+          <div id="propertyCards" class="property-card-grid"></div>
+        </section>
+
+        <section id="schedules" class="tab-view">
+          <div class="schedule-layout">
+            <form id="scheduleForm" class="panel form-panel">
+              <div class="panel-header">
+                <h3>Hourly Check Schedule</h3>
+                <span id="scheduleDateLabel"></span>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Property
+                  <select id="scheduleProperty" required></select>
+                </label>
+                <label>
+                  Officer
+                  <select id="scheduleOfficer" required></select>
+                </label>
+                <label>
+                  Start time
+                  <input id="scheduleStart" type="time" value="08:00" required />
+                </label>
+                <label>
+                  End time
+                  <input id="scheduleEnd" type="time" value="17:00" required />
+                </label>
+              </div>
+              <label>
+                Instructions
+                <textarea id="scheduleInstructions" rows="4" placeholder="Doors, patrol route, access points, photos, or contact notes."></textarea>
+              </label>
+              <button class="primary-btn" type="submit">
+                <i data-lucide="calendar-plus" aria-hidden="true"></i>
+                Create hourly checks
+              </button>
+              <p id="scheduleError" class="form-error" role="alert"></p>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Today's Schedule</h3>
+                <button id="clearScheduleBtn" class="ghost-btn compact" type="button">
+                  <i data-lucide="trash-2" aria-hidden="true"></i>
+                  Clear schedule
+                </button>
+              </div>
+              <div class="toolbar compact-toolbar">
+                <select id="scheduleFilter" aria-label="Filter scheduled checks">
+                  <option value="all">All checks</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Complete">Complete</option>
+                  <option value="Missed">Missed</option>
+                </select>
+              </div>
+              <div id="scheduleList" class="schedule-list empty-state"></div>
+            </section>
+
+            <form id="autoScheduleForm" class="panel form-panel wide-panel">
+              <div class="panel-header">
+                <h3>Automated Scheduling</h3>
+                <span>Generate checks for the next 7 days</span>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Property
+                  <select id="autoScheduleProperty" required></select>
+                </label>
+                <label>
+                  Officer
+                  <select id="autoScheduleOfficer" required></select>
+                </label>
+                <label>
+                  Days
+                  <select id="autoScheduleDays" required>
+                    <option value="daily">Daily</option>
+                    <option value="weekdays">Weekdays</option>
+                    <option value="weekends">Weekends</option>
+                  </select>
+                </label>
+                <label>
+                  Check interval
+                  <select id="autoScheduleInterval" required>
+                    <option value="60">Every hour</option>
+                    <option value="30">Every 30 minutes</option>
+                    <option value="120">Every 2 hours</option>
+                  </select>
+                </label>
+                <label>
+                  Start time
+                  <input id="autoScheduleStart" type="time" value="08:00" required />
+                </label>
+                <label>
+                  End time
+                  <input id="autoScheduleEnd" type="time" value="17:00" required />
+                </label>
+              </div>
+              <label>
+                Instructions
+                <textarea id="autoScheduleInstructions" rows="4" placeholder="Standard patrol route, locked doors, photos, or supervisor notes."></textarea>
+              </label>
+              <button class="primary-btn" type="submit">
+                <i data-lucide="calendar-sync" aria-hidden="true"></i>
+                Save template and generate
+              </button>
+              <p id="autoScheduleError" class="form-error" role="alert"></p>
+            </form>
+
+            <section id="scheduleTemplatePanel" class="panel wide-panel">
+              <div class="panel-header">
+                <h3>Schedule Templates</h3>
+              </div>
+              <div id="scheduleTemplateList" class="schedule-list empty-state"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="employees" class="tab-view">
+          <div id="officerPanel" class="officer-layout" hidden>
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Officer Profile</h3>
+                <span id="officerStatusBadge" class="status Pending">Off duty</span>
+              </div>
+              <div class="officer-profile">
+                <div>
+                  <span class="meta">Officer</span>
+                  <strong id="officerProfileName">Officer</strong>
+                </div>
+                <div>
+                  <span class="meta">Employee ID</span>
+                  <strong id="officerProfileCode">--</strong>
+                </div>
+                <div>
+                  <span class="meta">Assigned property</span>
+                  <strong id="officerProfileProperty">--</strong>
+                </div>
+                <div>
+                  <span class="meta">Role</span>
+                  <strong id="officerProfileRole">--</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Time Clock</h3>
+                <span id="clockTodayLabel"></span>
+              </div>
+              <div class="time-clock">
+                <article class="metric">
+                  <span>Current shift</span>
+                  <strong id="currentShiftTime">Not clocked in</strong>
+                </article>
+                <article class="metric">
+                  <span>Hours today</span>
+                  <strong id="hoursToday">0.00</strong>
+                </article>
+              </div>
+              <label>
+                Clock-in site
+                <select id="clockProperty"></select>
+              </label>
+              <div class="clock-actions">
+                <button id="clockInBtn" class="primary-btn" type="button">
+                  <i data-lucide="play-circle" aria-hidden="true"></i>
+                  Clock in
+                </button>
+                <button id="clockOutBtn" class="ghost-btn" type="button">
+                  <i data-lucide="stop-circle" aria-hidden="true"></i>
+                  Clock out
+                </button>
+              </div>
+              <p id="clockMessage" class="form-error" role="alert"></p>
+            </section>
+
+            <section class="panel wide-panel">
+              <div class="panel-header">
+                <h3>Clock History</h3>
+              </div>
+              <div id="clockHistory" class="schedule-list empty-state"></div>
+            </section>
+          </div>
+
+          <div class="employee-layout">
+            <form id="employeeForm" class="panel form-panel">
+              <div class="panel-header">
+                <h3 id="employeeFormTitle">Add Employee</h3>
+                <span id="employeeDateLabel"></span>
+              </div>
+              <input id="employeeProfileId" type="hidden" />
+              <div class="form-grid">
+                <label>
+                  Full name
+                  <input id="employeeFullName" placeholder="Jordan Smith" required />
+                </label>
+                <label>
+                  Employee ID
+                  <input id="employeeCode" placeholder="NS-1045" required />
+                </label>
+                <label>
+                  Role
+                  <select id="employeeRole" required>
+                    <option>Security Officer</option>
+                    <option>Shift Supervisor</option>
+                    <option>Dispatcher</option>
+                    <option>Operations Manager</option>
+                  </select>
+                </label>
+                <label>
+                  Assigned properties
+                  <select id="employeeAssignedProperty" multiple size="5" required></select>
+                </label>
+                <label>
+                  Phone
+                  <input id="employeePhone" type="tel" placeholder="(555) 010-2045" />
+                </label>
+              </div>
+              <label>
+                Notes
+                <textarea id="employeeNotes" rows="4" placeholder="Assigned zone, credentials, training, or supervisor notes."></textarea>
+              </label>
+              <button class="primary-btn" type="submit">
+                <i data-lucide="user-plus" aria-hidden="true"></i>
+                <span id="employeeSubmitLabel">Add employee</span>
+              </button>
+              <button id="cancelEmployeeEditBtn" class="ghost-btn" type="button" hidden>
+                <i data-lucide="x" aria-hidden="true"></i>
+                Cancel edit
+              </button>
+              <p id="employeeError" class="form-error" role="alert"></p>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Employee Roster</h3>
+                <select id="employeeFilter" aria-label="Filter employees">
+                  <option value="all">All employees</option>
+                  <option value="Active">Active</option>
+                  <option value="Terminated">Terminated</option>
+                </select>
+              </div>
+              <div id="employeeList" class="employee-list empty-state"></div>
+            </section>
+          </div>
+
+          <div id="payrollPanel" class="payroll-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Payroll Hours</h3>
+                <select id="payrollFilter" aria-label="Filter payroll hours">
+                  <option value="today">Today</option>
+                  <option value="week">Last 7 days</option>
+                  <option value="all">All time</option>
+                </select>
+              </div>
+              <div id="payrollList" class="employee-list empty-state"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Live GPS & Geofence</h3>
+                <button id="refreshGpsBtn" class="icon-btn" type="button" aria-label="Refresh GPS">
+                  <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div id="gpsList" class="employee-list empty-state"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="visitors" class="tab-view">
+          <div class="visitor-layout">
+            <form id="visitorForm" class="panel form-panel">
+              <div class="panel-header">
+                <h3>Visitor Check-In</h3>
+                <span id="visitorDateLabel"></span>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Visitor name
+                  <input id="visitorName" placeholder="Full name" required />
+                </label>
+                <label>
+                  Company
+                  <input id="visitorCompany" placeholder="Company or agency" />
+                </label>
+                <label>
+                  Property
+                  <select id="visitorProperty" required></select>
+                </label>
+                <label>
+                  Host or contact
+                  <input id="visitorHost" placeholder="Resident, tenant, manager, or officer" />
+                </label>
+                <label>
+                  Purpose
+                  <input id="visitorPurpose" placeholder="Delivery, vendor, meeting, patrol support" required />
+                </label>
+                <label>
+                  Badge or ID
+                  <input id="visitorBadge" placeholder="Badge number or ID checked" />
+                </label>
+              </div>
+              <label>
+                Notes
+                <textarea id="visitorNotes" rows="4" placeholder="Vehicle, escort, access instructions, or special notes."></textarea>
+              </label>
+              <button class="primary-btn" type="submit">
+                <i data-lucide="user-round-check" aria-hidden="true"></i>
+                Check visitor in
+              </button>
+              <p id="visitorError" class="form-error" role="alert"></p>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Visitor Log</h3>
+                <select id="visitorFilter" aria-label="Filter visitors">
+                  <option value="active">On site</option>
+                  <option value="all">All visitors</option>
+                  <option value="left">Left site</option>
+                </select>
+              </div>
+              <div id="visitorList" class="visitor-list empty-state"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="mail" class="tab-view">
+          <div class="mail-layout">
+            <form id="mailForm" class="panel form-panel">
+              <div class="panel-header">
+                <h3>Important Pass-On</h3>
+                <span id="mailDateLabel"></span>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Send to
+                  <select id="mailAudience" required>
+                    <option value="all">All employees</option>
+                    <option value="property">One property</option>
+                    <option value="role">One role</option>
+                    <option value="employee">One employee</option>
+                  </select>
+                </label>
+                <label id="mailPropertyLabel">
+                  Property
+                  <select id="mailProperty"></select>
+                </label>
+                <label id="mailRoleLabel">
+                  Role
+                  <select id="mailRole">
+                    <option>Security Officer</option>
+                    <option>Shift Supervisor</option>
+                    <option>Dispatcher</option>
+                    <option>Operations Manager</option>
+                  </select>
+                </label>
+                <label id="mailEmployeeLabel">
+                  Employee
+                  <select id="mailEmployee"></select>
+                </label>
+                <label>
+                  Priority
+                  <select id="mailPriority" required>
+                    <option>Normal</option>
+                    <option>Important</option>
+                    <option>Urgent</option>
+                  </select>
+                </label>
+                <label>
+                  Subject
+                  <input id="mailSubject" placeholder="Pass-on subject" required />
+                </label>
+              </div>
+              <label>
+                Message
+                <textarea id="mailBody" rows="6" placeholder="Post orders, pass-on notes, BOLO, access update, or supervisor instructions." required></textarea>
+              </label>
+              <button class="primary-btn" type="submit">
+                <i data-lucide="send" aria-hidden="true"></i>
+                Send message
+              </button>
+              <p id="mailError" class="form-error" role="alert"></p>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Inbox</h3>
+              </div>
+              <div id="mailList" class="mail-list empty-state"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="policies" class="tab-view">
+          <div class="policy-layout">
+            <form id="policyForm" class="panel form-panel">
+              <div class="panel-header">
+                <h3>Add Policy or Procedure</h3>
+                <span id="policyDateLabel"></span>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Title
+                  <input id="policyTitle" placeholder="Visitor access procedure" required />
+                </label>
+                <label>
+                  Category
+                  <select id="policyCategory" required>
+                    <option>General Orders</option>
+                    <option>Post Orders</option>
+                    <option>Emergency Procedure</option>
+                    <option>Reporting</option>
+                    <option>Training</option>
+                  </select>
+                </label>
+                <label>
+                  Applies to
+                  <select id="policyProperty" required></select>
+                </label>
+                <label>
+                  Priority
+                  <select id="policyPriority" required>
+                    <option>Standard</option>
+                    <option>Important</option>
+                    <option>Critical</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Policy / procedure
+                <textarea id="policyBody" rows="8" placeholder="Write the policy, steps, expectations, and escalation instructions." required></textarea>
+              </label>
+              <button class="primary-btn" type="submit">
+                <i data-lucide="file-plus-2" aria-hidden="true"></i>
+                Add policy
+              </button>
+              <p id="policyError" class="form-error" role="alert"></p>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Policies & Procedures</h3>
+                <select id="policyFilter" aria-label="Filter policies">
+                  <option value="all">All policies</option>
+                  <option value="General Orders">General Orders</option>
+                  <option value="Post Orders">Post Orders</option>
+                  <option value="Emergency Procedure">Emergency Procedure</option>
+                  <option value="Reporting">Reporting</option>
+                  <option value="Training">Training</option>
+                </select>
+              </div>
+              <div id="policyList" class="policy-list empty-state"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="reports" class="tab-view">
+          <div class="report-layout">
+            <form id="incidentForm" class="panel form-panel">
+              <div class="panel-header">
+                <h3>Incident Report</h3>
+                <span id="reportTime"></span>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Property
+                  <select id="reportProperty" required></select>
+                </label>
+                <label>
+                  Incident type
+                  <select id="incidentType" required>
+                    <option value="">Select type</option>
+                    <option>Access control</option>
+                    <option>Alarm response</option>
+                    <option>Disturbance</option>
+                    <option>Property damage</option>
+                    <option>Suspicious activity</option>
+                    <option>Medical or safety</option>
+                    <option>Other</option>
+                  </select>
+                </label>
+                <label>
+                  Severity
+                  <select id="severity" required>
+                    <option>Low</option>
+                    <option>Moderate</option>
+                    <option>High</option>
+                    <option>Critical</option>
+                  </select>
+                </label>
+                <label>
+                  Contact notified
+                  <select id="contactNotified" required>
+                    <option>Property manager</option>
+                    <option>Law enforcement</option>
+                    <option>Emergency services</option>
+                    <option>Supervisor</option>
+                    <option>None required</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Summary
+                <input id="summary" placeholder="Short description" required />
+              </label>
+              <label>
+                Details
+                <textarea id="details" rows="7" placeholder="Record what happened, actions taken, people involved, and follow-up needs." required></textarea>
+              </label>
+              <label>
+                Incident photos
+                <input id="incidentPhotos" type="file" accept="image/*" capture="environment" multiple />
+              </label>
+              <div id="photoPreview" class="photo-preview empty-state"></div>
+              <div class="checkbox-row">
+                <label>
+                  <input id="followUp" type="checkbox" />
+                  Follow-up required
+                </label>
+                <label>
+                  <input id="photosLogged" type="checkbox" />
+                  Photos logged
+                </label>
+              </div>
+              <button class="primary-btn" type="submit">
+                <i data-lucide="send" aria-hidden="true"></i>
+                Submit report
+              </button>
+            </form>
+
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Submitted Reports</h3>
+                <button id="clearReportsBtn" class="ghost-btn compact" type="button">
+                  <i data-lucide="trash-2" aria-hidden="true"></i>
+                  Clear demo data
+                </button>
+              </div>
+              <div id="reportList" class="incident-list empty-state"></div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
